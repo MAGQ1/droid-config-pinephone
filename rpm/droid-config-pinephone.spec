@@ -20,6 +20,14 @@
 
 %define native_build 1
 
+# Android-based ports have the "inet" group (AID_INET, gid 3003) from their
+# Android adaptation; this native port has no paranoid networking, so nothing
+# created it. Software written for Sailfish devices still expects it, e.g.
+# Patchmanager's service has SupplementaryGroups=inet and systemd refuses to
+# start it ("Failed at step GROUP"). The mainline kernel ignores the group.
+Requires(post): shadow-utils
+%define additional_post_scripts getent group inet >/dev/null || groupadd -r -g 3003 inet 2>/dev/null || groupadd -r inet || :
+
 %include droid-configs-device/droid-configs.inc
 %include patterns/patterns-sailfish-device-adaptation-pinephone.inc
 %include patterns/patterns-sailfish-device-configuration-pinephone.inc
